@@ -1,5 +1,9 @@
 package com.example.tintvision.ui.screens
 
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,20 +22,49 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.tintvision.ui.theme.Background
 import com.example.tintvision.ui.theme.Cyan
+import com.example.tintvision.ui.viewmodel.TintAnalysisViewModel
 
 @Composable
 fun HomeScreen(
+    viewModel: TintAnalysisViewModel,
     onStartAnalysis: () -> Unit,
-    onUploadGallery: () -> Unit,
+    onImageSelectedFromGallery: () -> Unit,
     onNavigateToHistory: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToStatistics: () -> Unit,
+    onNavigateToCompare: () -> Unit,
+    onNavigateToAssistant: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onNavigateToLastResult: () -> Unit
 ) {
+    val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
+
+    // قراءة أحدث نتيجة فحص حقيقية تم حفظها
+    val lastScan by viewModel.lastScan.collectAsState()
+
+    // مشغل فتح معرض الصور المباشر من الشاشة الرئيسية
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            try {
+                val inputStream = context.contentResolver.openInputStream(it)
+                val bitmap = BitmapFactory.decodeStream(inputStream)
+                inputStream?.close()
+                bitmap?.let { b ->
+                    viewModel.setCapturedImage(b)
+                    onImageSelectedFromGallery()
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
 
     Scaffold(
         containerColor = Background,
@@ -41,7 +74,9 @@ fun HomeScreen(
                 onTabSelected = { index ->
                     selectedTab = index
                     when (index) {
+                        0 -> {} // Stay Home
                         1 -> onStartAnalysis()
+                        2 -> onNavigateToAssistant()
                         3 -> onNavigateToSettings()
                     }
                 }
@@ -90,7 +125,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // زر الإشعارات المصحح
+                        // زر الإشعارات
                         Box(
                             modifier = Modifier
                                 .size(42.dp)
@@ -104,7 +139,6 @@ fun HomeScreen(
                                 tint = Color.White,
                                 modifier = Modifier.size(22.dp)
                             )
-                            // Red Badge في الزاوية
                             Box(
                                 modifier = Modifier
                                     .size(13.dp)
@@ -142,7 +176,7 @@ fun HomeScreen(
                 }
             }
 
-            // 2. Welcome Back Section (تمت إزالة الصورة)
+            // 2. Welcome Back Section
             item {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -277,7 +311,7 @@ fun HomeScreen(
 
                         Spacer(Modifier.height(10.dp))
 
-                        // Secondary Button: Upload from Gallery
+                        // Secondary Button: Upload from Gallery (يفتح المعرض فوراً)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -285,7 +319,7 @@ fun HomeScreen(
                                 .clip(RoundedCornerShape(26.dp))
                                 .background(Color(0xFF0C1F30))
                                 .border(1.dp, Cyan.copy(alpha = 0.4f), RoundedCornerShape(26.dp))
-                                .clickable { onUploadGallery() },
+                                .clickable { galleryLauncher.launch("image/*") },
                             contentAlignment = Alignment.Center
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -308,7 +342,7 @@ fun HomeScreen(
                 }
             }
 
-            // 4. Quick Actions Header (تمت إزالة ⚡)
+            // 4. Quick Actions Header
             item {
                 Row(
                     modifier = Modifier
@@ -334,7 +368,7 @@ fun HomeScreen(
                 }
             }
 
-            // 5. Quick Actions 2x2 Grid (أزرار شفافة بدون مستطيلات ثقيلة)
+            // 5. Quick Actions 2x2 Grid (كل زر ينتقل لصفحته المخصصة)
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -359,28 +393,35 @@ fun HomeScreen(
                             subtitle = "Your insights",
                             icon = Icons.Default.BarChart,
                             modifier = Modifier.weight(1f),
-                            onClick = onNavigateToHistory
+                            onClick = onNavigateToStatistics
                         )
                         TransparentQuickActionCard(
                             title = "Compare Results",
                             subtitle = "Compare analyses",
                             icon = Icons.Default.Balance,
                             modifier = Modifier.weight(1f),
-                            onClick = onNavigateToHistory
+                            onClick = onNavigateToCompare
                         )
                     }
                 }
             }
 
-            // 6. Last Analysis Card
+            // 6. Last Analysis Card (بطاقة حقيقية تعرض نتائج الفحص الأخير الفعلية)
             item {
+                val record = lastScan
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
                         .background(Color(0xFF071726))
                         .border(1.dp, Cyan.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
-                        .clickable { onNavigateToHistory() }
+                        .clickable {
+                            if (record != null) {
+                                onNavigateToLastResult()
+                            } else {
+                                onStartAnalysis()
+                            }
+                        }
                         .padding(16.dp)
                 ) {
                     Row(
@@ -408,13 +449,13 @@ fun HomeScreen(
 
                             Column {
                                 Text(
-                                    text = "Last Analysis",
+                                    text = record?.status ?: "Last Analysis",
                                     color = Color.White,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "16/04/2025 - 14:37",
+                                    text = record?.formattedDate ?: "No scans yet - Tap to scan",
                                     color = Color.Gray,
                                     fontSize = 12.sp
                                 )
@@ -429,7 +470,7 @@ fun HomeScreen(
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    text = "32.7% VLT",
+                                    text = "${record?.vltPercentage ?: 32.7}% VLT",
                                     color = Background,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold

@@ -81,4 +81,6 @@ dependencies {
         implementation("io.coil-kt:coil-compose:2.7.0")
         implementation("com.google.accompanist:accompanist-permissions:0.36.0")
 
+        // Google Generative AI (Gemini) SDK
+        implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
     }

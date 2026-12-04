@@ -9,5 +9,8 @@ object Routes {
     const val ANALYZING = "analyzing"
     const val RESULT = "result"
     const val HISTORY = "history"
+    const val STATISTICS = "statistics"
+    const val COMPARE = "compare"
     const val SETTINGS = "settings"
+    const val ASSISTANT = "assistant"
 }
