@@ -95,6 +95,10 @@ fun NavGraph() {
         composable(Routes.HISTORY) {
             HistoryScreen(
                 viewModel = analysisViewModel,
+                onNavigateToHome = { nav.navigate(Routes.HOME) },
+                onNavigateToAnalyze = { nav.navigate(Routes.CAPTURE) },
+                onNavigateToAssistant = { nav.navigate(Routes.ASSISTANT) },
+                onNavigateToSettings = { nav.navigate(Routes.SETTINGS) },
                 onBack = { nav.popBackStack() }
             )
         }
@@ -102,6 +106,10 @@ fun NavGraph() {
         composable(Routes.STATISTICS) {
             StatisticsScreen(
                 viewModel = analysisViewModel,
+                onNavigateToHome = { nav.navigate(Routes.HOME) },
+                onNavigateToAnalyze = { nav.navigate(Routes.CAPTURE) },
+                onNavigateToAssistant = { nav.navigate(Routes.ASSISTANT) },
+                onNavigateToSettings = { nav.navigate(Routes.SETTINGS) },
                 onBack = { nav.popBackStack() }
             )
         }
@@ -109,6 +117,10 @@ fun NavGraph() {
         composable(Routes.COMPARE) {
             CompareScreen(
                 viewModel = analysisViewModel,
+                onNavigateToHome = { nav.navigate(Routes.HOME) },
+                onNavigateToAnalyze = { nav.navigate(Routes.CAPTURE) },
+                onNavigateToAssistant = { nav.navigate(Routes.ASSISTANT) },
+                onNavigateToSettings = { nav.navigate(Routes.SETTINGS) },
                 onBack = { nav.popBackStack() }
             )
         }
@@ -116,6 +128,9 @@ fun NavGraph() {
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 viewModel = analysisViewModel,
+                onNavigateToHome = { nav.navigate(Routes.HOME) },
+                onNavigateToAnalyze = { nav.navigate(Routes.CAPTURE) },
+                onNavigateToAssistant = { nav.navigate(Routes.ASSISTANT) },
                 onBack = { nav.popBackStack() }
             )
         }
